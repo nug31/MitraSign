@@ -7,6 +7,7 @@ import { History as HistoryIcon, ArrowLeft, ExternalLink, Trash2, Calendar, File
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import Footer from '../components/Footer';
 import { getCampus } from '../lib/campuses';
+import { RAPOR_QR_SIZE, toRaporPng } from '../lib/raporTemplate';
 
 export default function History() {
     const { user, profile } = useAuthStore();
@@ -127,14 +128,18 @@ export default function History() {
         const handleLoad = () => {
             loadedCount++;
             if (loadedCount === (sig.signer_unit ? 1 : 2)) {
-                canvas.width = qrImg.naturalWidth * scale;
-                canvas.height = qrImg.naturalHeight * scale;
+                // TTD wali kelas / kepsek mengikuti template rapor; selain itu QR saja
+                const role = (targetProfile || profile)?.role;
+                const template = !sig.signer_unit && (role === 'walas' || role === 'kepsek') ? role : null;
+                const outScale = template ? RAPOR_QR_SIZE / qrImg.naturalWidth : scale;
+                canvas.width = qrImg.naturalWidth * outScale;
+                canvas.height = qrImg.naturalHeight * outScale;
                 ctx.imageSmoothingEnabled = false;
                 ctx.fillStyle = 'white';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
                 ctx.drawImage(qrImg, 0, 0, canvas.width, canvas.height);
                 if (!sig.signer_unit) {
-                    const logoSize = 35 * scale;
+                    const logoSize = 35 * outScale;
                     const x = (canvas.width - logoSize) / 2;
                     const y = (canvas.height - logoSize) / 2;
                     ctx.fillStyle = 'white';
@@ -142,7 +147,7 @@ export default function History() {
                     ctx.drawImage(logoImg, x, y, logoSize, logoSize);
                 }
 
-                const pngFile = canvas.toDataURL('image/png');
+                const pngFile = template ? toRaporPng(canvas, template) : canvas.toDataURL('image/png');
                 const downloadLink = document.createElement('a');
                 downloadLink.download = `QR_History_${sig.subject}.png`;
                 downloadLink.href = pngFile;

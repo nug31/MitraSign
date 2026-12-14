@@ -9,6 +9,7 @@ import Footer from '../components/Footer';
 import { CAMPUSES, getCampus } from '../lib/campuses';
 import QrSizeControl, { qrPixels, PRINT_DPI } from '../components/QrSizeControl';
 import { pngDataUrlWithDpi } from '../lib/pngDpi';
+import { RAPOR_TEMPLATES, RAPOR_QR_SIZE, toRaporPng } from '../lib/raporTemplate';
 
 export default function Dashboard() {
     const { user, profile, signOut, fetchProfile } = useAuthStore();
@@ -43,6 +44,7 @@ export default function Dashboard() {
 
     const [qrUrl, setQrUrl] = useState('');
     const [qrSize, setQrSize] = useState({ unit: 'cm', value: 2 }); // ukuran PNG hasil download
+    const [qrFormat, setQrFormat] = useState('plain'); // 'plain' | 'walas' | 'kepsek'
 
     useEffect(() => {
         if (!user && !loading) {
@@ -62,6 +64,7 @@ export default function Dashboard() {
         }
         // ukuran QR di rapor: wali kelas 1,8 cm, kepala sekolah/admin 2 cm
         if (profile) setQrSize({ unit: 'cm', value: profile.role === 'walas' ? 1.8 : 2 });
+        if (profile) setQrFormat(profile.role === 'walas' ? 'walas' : 'kepsek');
     }, [profile?.id]); // hanya isi ulang saat akun berganti, bukan tiap profil di-refresh (mis. pindah tab)
 
 
@@ -198,7 +201,8 @@ export default function Dashboard() {
     const downloadQr = () => {
         const svg = document.getElementById('qr-code-svg');
         if (!svg) return;
-        const qrPixelSize = qrPixels(qrSize);
+        const isTemplate = qrFormat !== 'plain';
+        const qrPixelSize = isTemplate ? RAPOR_QR_SIZE : qrPixels(qrSize);
 
         const svgData = new XMLSerializer().serializeToString(svg);
         const canvas = document.createElement('canvas');
@@ -231,7 +235,8 @@ export default function Dashboard() {
                 }
 
                 let pngFile = canvas.toDataURL('image/png');
-                if (qrSize.unit === 'cm') pngFile = pngDataUrlWithDpi(pngFile, PRINT_DPI);
+                if (isTemplate) pngFile = toRaporPng(canvas, qrFormat);
+                else if (qrSize.unit === 'cm') pngFile = pngDataUrlWithDpi(pngFile, PRINT_DPI);
                 const downloadLink = document.createElement('a');
                 downloadLink.download = `QR_Signature_${formData.name}_${formData.class}.png`;
                 downloadLink.href = pngFile;
@@ -570,7 +575,20 @@ export default function Dashboard() {
                         </div>
 
                         <div className="w-full space-y-3">
-                            <QrSizeControl size={qrSize} onChange={setQrSize} />
+                            <div>
+                                <label className="block text-xs text-gray-400 font-medium mb-1">Format Download</label>
+                                <select
+                                    value={qrFormat}
+                                    onChange={(e) => setQrFormat(e.target.value)}
+                                    className="w-full px-2 py-2 text-sm bg-white/5 border border-white/10 rounded-md outline-none"
+                                >
+                                    {Object.entries(RAPOR_TEMPLATES).map(([key, t]) => (
+                                        <option key={key} value={key} className="text-black">Rapor: {t.label} ({t.width}×{t.height})</option>
+                                    ))}
+                                    <option value="plain" className="text-black">QR saja</option>
+                                </select>
+                            </div>
+                            {qrFormat === 'plain' && <QrSizeControl size={qrSize} onChange={setQrSize} />}
                             <button
                                 onClick={downloadQr}
                                 disabled={!savedId}
