@@ -34,7 +34,7 @@ export default function Dashboard() {
         signerUnit: '',
         idType: 'NIK',
         class: '',
-        subject: 'Rapor Sumatif Akhir Tahun T.P 2025-2026',
+        subject: 'Rapor Sumatif Akhir Semester Ganjil T.P 2026-2027',
         date: '24 Juni 2026',
         unit: ''
     });
@@ -330,7 +330,7 @@ export default function Dashboard() {
                                         className="input-field pl-16 pr-4"
                                     >
                                         {CAMPUSES.map(c => (
-                                            <option key={c.name} value={c.name} className="text-black">{c.name}</option>
+                                            <option key={c.name} value={c.name} className="bg-slate-800 text-white">{c.name}</option>
                                         ))}
                                     </select>
                                 </div>
@@ -402,9 +402,9 @@ export default function Dashboard() {
                                         onChange={handleChange}
                                         className="input-field px-4"
                                     >
-                                        <option value="NIK" className="text-black">NIK</option>
-                                        <option value="NRP" className="text-black">NRP</option>
-                                        <option value="NIP" className="text-black">NIP</option>
+                                        <option value="NIK" className="bg-slate-800 text-white">NIK</option>
+                                        <option value="NRP" className="bg-slate-800 text-white">NRP</option>
+                                        <option value="NIP" className="bg-slate-800 text-white">NIP</option>
                                     </select>
                                 </div>
                             </div>
@@ -583,9 +583,9 @@ export default function Dashboard() {
                                     className="w-full px-2 py-2 text-sm bg-white/5 border border-white/10 rounded-md outline-none"
                                 >
                                     {Object.entries(RAPOR_TEMPLATES).map(([key, t]) => (
-                                        <option key={key} value={key} className="text-black">Rapor: {t.label} ({t.width}×{t.height})</option>
+                                        <option key={key} value={key} className="bg-slate-800 text-white">Rapor: {t.label} ({t.width}×{t.height})</option>
                                     ))}
-                                    <option value="plain" className="text-black">QR saja</option>
+                                    <option value="plain" className="bg-slate-800 text-white">QR saja</option>
                                 </select>
                             </div>
                             {qrFormat === 'plain' && <QrSizeControl size={qrSize} onChange={setQrSize} />}

@@ -43,8 +43,8 @@ export default function QrSizeControl({ size, onChange }) {
                         onChange={(e) => switchUnit(e.target.value)}
                         className="px-1 py-1 text-xs bg-white/5 border border-white/10 rounded-md outline-none"
                     >
-                        <option value="cm" className="text-black">cm</option>
-                        <option value="px" className="text-black">px</option>
+                        <option value="cm" className="bg-slate-800 text-white">cm</option>
+                        <option value="px" className="bg-slate-800 text-white">px</option>
                     </select>
                 </div>
             </div>
