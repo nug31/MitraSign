@@ -34,8 +34,8 @@ export default function Dashboard() {
         signerUnit: '',
         idType: 'NIK',
         class: '',
-        subject: 'Rapor Sumatif Akhir Semester Ganjil T.P 2026-2027',
-        date: '24 Juni 2026',
+        subject: 'Rapor Sumatif Akhir Semester Gasal T.P 2026-2027',
+        date: '16 Desember 2026',
         unit: ''
     });
 
