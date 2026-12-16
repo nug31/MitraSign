@@ -2,7 +2,7 @@
 export const RAPOR_QR_SIZE = 328;
 
 export const RAPOR_TEMPLATES = {
-    walas: { label: 'TTD Wali Kelas', width: 708, height: 394, x: 359, y: 42 },
+    walas: { label: 'TTD Wali Kelas', width: 708, height: 394, x: 90, y: 42 },
     kepsek: { label: 'TTD Kepala Sekolah', width: 1427, height: 783, x: 604, y: 253 }
 };
 
