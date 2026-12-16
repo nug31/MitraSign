@@ -9,6 +9,7 @@ import Footer from '../components/Footer';
 import { getCampus } from '../lib/campuses';
 import { qrPixels, PRINT_DPI } from '../components/QrSizeControl';
 import { pngDataUrlWithDpi } from '../lib/pngDpi';
+import { RAPOR_QR_SIZE, toRaporPng } from '../lib/raporTemplate';
 
 export default function History() {
     const { user, profile } = useAuthStore();
@@ -128,9 +129,9 @@ export default function History() {
         const handleLoad = () => {
             loadedCount++;
             if (loadedCount === (sig.signer_unit ? 1 : 2)) {
-                // QR saja, ukuran cetak di rapor: wali kelas 1,8 cm, kepala sekolah/admin 2 cm
-                const cm = (targetProfile || profile)?.role === 'walas' ? 1.8 : 2;
-                const outScale = qrPixels({ unit: 'cm', value: cm }) / qrImg.naturalWidth;
+                // wali kelas: kanvas rapor; lainnya QR saja ukuran cetak 2 cm
+                const isWalas = (targetProfile || profile)?.role === 'walas' && !sig.signer_unit;
+                const outScale = (isWalas ? RAPOR_QR_SIZE : qrPixels({ unit: 'cm', value: 2 })) / qrImg.naturalWidth;
                 canvas.width = qrImg.naturalWidth * outScale;
                 canvas.height = qrImg.naturalHeight * outScale;
                 ctx.imageSmoothingEnabled = false;
@@ -146,7 +147,7 @@ export default function History() {
                     ctx.drawImage(logoImg, x, y, logoSize, logoSize);
                 }
 
-                const pngFile = pngDataUrlWithDpi(canvas.toDataURL('image/png'), PRINT_DPI);
+                const pngFile = isWalas ? toRaporPng(canvas, 'walas') : pngDataUrlWithDpi(canvas.toDataURL('image/png'), PRINT_DPI);
                 const downloadLink = document.createElement('a');
                 downloadLink.download = `QR_History_${sig.subject}.png`;
                 downloadLink.href = pngFile;
