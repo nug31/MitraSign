@@ -18,7 +18,7 @@ export const useAuthStore = create((set) => ({
     fetchProfile: async (userId) => {
         const { data, error } = await supabase
             .from('profiles')
-            .select('*')
+            .select('id, full_name, nik, unit_name, role, default_class')
             .eq('id', userId)
             .single();
 

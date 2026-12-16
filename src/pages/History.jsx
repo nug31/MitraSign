@@ -7,7 +7,8 @@ import { History as HistoryIcon, ArrowLeft, ExternalLink, Trash2, Calendar, File
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import Footer from '../components/Footer';
 import { getCampus } from '../lib/campuses';
-import { RAPOR_QR_SIZE, toRaporPng } from '../lib/raporTemplate';
+import { qrPixels, PRINT_DPI } from '../components/QrSizeControl';
+import { pngDataUrlWithDpi } from '../lib/pngDpi';
 
 export default function History() {
     const { user, profile } = useAuthStore();
@@ -47,7 +48,7 @@ export default function History() {
     const fetchTargetProfile = async () => {
         const { data } = await supabase
             .from('profiles')
-            .select('*')
+            .select('id, full_name, nik, unit_name, role, default_class')
             .eq('id', targetUserId)
             .single();
         if (data) setTargetProfile(data);
@@ -115,7 +116,6 @@ export default function History() {
         const svg = document.getElementById(`qr-${sig.id}`);
         if (!svg) return;
 
-        const scale = 4; // 4x scale for HD quality (220px → 880px)
         const svgData = new XMLSerializer().serializeToString(svg);
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
@@ -128,10 +128,9 @@ export default function History() {
         const handleLoad = () => {
             loadedCount++;
             if (loadedCount === (sig.signer_unit ? 1 : 2)) {
-                // TTD wali kelas / kepsek mengikuti template rapor; selain itu QR saja
-                const role = (targetProfile || profile)?.role;
-                const template = !sig.signer_unit && (role === 'walas' || role === 'kepsek') ? role : null;
-                const outScale = template ? RAPOR_QR_SIZE / qrImg.naturalWidth : scale;
+                // QR saja, ukuran cetak di rapor: wali kelas 1,8 cm, kepala sekolah/admin 2 cm
+                const cm = (targetProfile || profile)?.role === 'walas' ? 1.8 : 2;
+                const outScale = qrPixels({ unit: 'cm', value: cm }) / qrImg.naturalWidth;
                 canvas.width = qrImg.naturalWidth * outScale;
                 canvas.height = qrImg.naturalHeight * outScale;
                 ctx.imageSmoothingEnabled = false;
@@ -147,7 +146,7 @@ export default function History() {
                     ctx.drawImage(logoImg, x, y, logoSize, logoSize);
                 }
 
-                const pngFile = template ? toRaporPng(canvas, template) : canvas.toDataURL('image/png');
+                const pngFile = pngDataUrlWithDpi(canvas.toDataURL('image/png'), PRINT_DPI);
                 const downloadLink = document.createElement('a');
                 downloadLink.download = `QR_History_${sig.subject}.png`;
                 downloadLink.href = pngFile;

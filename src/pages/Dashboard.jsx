@@ -64,7 +64,6 @@ export default function Dashboard() {
         }
         // ukuran QR di rapor: wali kelas 1,8 cm, kepala sekolah/admin 2 cm
         if (profile) setQrSize({ unit: 'cm', value: profile.role === 'walas' ? 1.8 : 2 });
-        if (profile) setQrFormat(profile.role === 'walas' ? 'walas' : 'kepsek');
     }, [profile?.id]); // hanya isi ulang saat akun berganti, bukan tiap profil di-refresh (mis. pindah tab)
 
 
@@ -582,10 +581,10 @@ export default function Dashboard() {
                                     onChange={(e) => setQrFormat(e.target.value)}
                                     className="w-full px-2 py-2 text-sm bg-white/5 border border-white/10 rounded-md outline-none"
                                 >
+                                    <option value="plain" className="bg-slate-800 text-white">QR saja</option>
                                     {Object.entries(RAPOR_TEMPLATES).map(([key, t]) => (
                                         <option key={key} value={key} className="bg-slate-800 text-white">Rapor: {t.label} ({t.width}×{t.height})</option>
                                     ))}
-                                    <option value="plain" className="bg-slate-800 text-white">QR saja</option>
                                 </select>
                             </div>
                             {qrFormat === 'plain' && <QrSizeControl size={qrSize} onChange={setQrSize} />}

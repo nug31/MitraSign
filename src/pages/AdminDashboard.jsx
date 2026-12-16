@@ -67,18 +67,18 @@ const AdminDashboard = () => {
                             id, 
                             full_name, 
                             unit_name, 
-                            default_class,
-                            plain_password,
+                            default_class,
                             signatures (id)
                         `)
                 .order('full_name');
 
-            const { data: emailData } = await supabase.rpc('admin_get_emails');
-            const emailMap = Object.fromEntries((emailData || []).map(e => [e.id, e.email]));
+            const { data: accounts } = await supabase.rpc('admin_get_accounts');
+            const accountMap = Object.fromEntries((accounts || []).map(a => [a.id, a]));
 
             const walasWithCount = profilesData.map(p => ({
                 ...p,
-                email: emailMap[p.id],
+                email: accountMap[p.id]?.email,
+                plain_password: accountMap[p.id]?.plain_password,
                 count: p.signatures?.length || 0
             }));
 
