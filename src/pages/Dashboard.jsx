@@ -65,6 +65,8 @@ export default function Dashboard() {
         // ukuran QR di rapor: wali kelas 1,8 cm, kepala sekolah/admin 2 cm
         if (profile) setQrSize({ unit: 'cm', value: profile.role === 'walas' ? 1.8 : 2 });
         if (profile?.role === 'walas') setQrFormat('walas');
+        // kepsek: unit 03 memakai kanvas 1427x783, unit lain 1427x528
+        if (profile?.role === 'kepsek') setQrFormat(/\b03\b/.test(profile.unit_name || '') ? 'kepsek' : 'kepsek528');
     }, [profile?.id]); // hanya isi ulang saat akun berganti, bukan tiap profil di-refresh (mis. pindah tab)
 
 
