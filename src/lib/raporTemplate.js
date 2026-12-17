@@ -1,8 +1,9 @@
 // Standar file TTD rapor (v3): PNG berlatar putih, QR persegi pada posisi tetap di kanvas.
 export const RAPOR_QR_SIZE = 328;
 
+// x negatif pada walas: tepi putih QR (±22 px) dibuang supaya kotak hitamnya menempel di tepi kiri kanvas
 export const RAPOR_TEMPLATES = {
-    walas: { label: 'TTD Wali Kelas', width: 708, height: 394, x: 21, y: 42, bg: 'white' },
+    walas: { label: 'TTD Wali Kelas', width: 708, height: 394, x: -22, y: 42, bg: 'white' },
     // e-Rapor meregangkan gambar ke kotak berukuran tetap, jadi rasio kanvas harus cocok dengan kotak unit itu.
     // 1427x528: terbukti pas di e-Rapor MM2100 (Lispiyatmini), tetapi memanjang di unit 03.
     kepsek528: { label: 'TTD Kepala Sekolah', width: 1427, height: 528, x: 604, y: 100, bg: 'white' },
